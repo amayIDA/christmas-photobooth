@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/
+.node/
+.vercel/
+public/fonts/

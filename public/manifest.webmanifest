@@ -1,0 +1,14 @@
+{
+  "name": "Santa HQ Access Scan",
+  "short_name": "Santa HQ",
+  "display": "standalone",
+  "background_color": "#2a0709",
+  "theme_color": "#2a0709",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

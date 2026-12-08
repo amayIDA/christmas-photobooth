@@ -1,0 +1,131 @@
+:root { --gold:#f5cf85; --cream:#fff3da; --blur:none }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent }
+html,body { height:100%; overflow:hidden; background-color:#2a0709; color:var(--cream); font-family:Montserrat,system-ui,sans-serif }
+body { background-size:100vw 100vh; user-select:none }
+main { position:relative; height:100% }
+.screen { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:11vmin 3vmin 3vmin }
+.screen.active { display:flex; animation:in .35s ease-out }
+@keyframes in { from { opacity:0; transform:translateY(16px) } }
+
+/* glass: a pre-blurred copy of the backdrop instead of live backdrop-filter, which stutters on weak GPUs */
+.glass {
+  background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(120,14,22,.38) 40%,rgba(60,6,10,.55)), var(--blur) center/100vw 100vh fixed, #4a0d12;
+  border:2px solid rgba(245,207,133,.65); border-radius:28px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 30px rgba(245,207,133,.14);
+  padding:clamp(16px,3.5vmin,44px); text-align:center; width:min(92vw,660px); max-height:100%; overflow:auto;
+  display:flex; flex-direction:column; gap:clamp(8px,1.8vmin,20px);
+}
+h1,h2 { font-family:Cinzel,serif; color:var(--gold); text-transform:uppercase; text-shadow:0 2px 12px rgba(0,0,0,.5) }
+h1 { font-size:clamp(34px,8vmin,76px); line-height:1.08 }
+h2 { font-size:clamp(20px,3.8vmin,36px) }
+p { font-size:clamp(14px,2.2vmin,21px) }
+.eyebrow { color:var(--gold); letter-spacing:.2em; text-transform:uppercase; font-size:clamp(11px,1.7vmin,16px) }
+.btn {
+  font:700 clamp(14px,2.4vmin,23px) Montserrat,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer;
+  padding:clamp(10px,1.9vmin,22px) 28px; border-radius:99px; border:2px solid #ffe6b0; color:#4a0a0e; flex:1;
+  background:linear-gradient(180deg,#ffe9b8,#e0a94c); box-shadow:0 6px 20px rgba(0,0,0,.35), inset 0 1px 0 #fff;
+}
+.btn:active { transform:scale(.97) }
+.btn:disabled { opacity:.5 }
+.btn.ghost { background:rgba(255,255,255,.1); color:var(--cream); border-color:rgba(245,207,133,.6); box-shadow:none }
+.hero .btn, .side .btn { flex:none }
+.row { display:flex; gap:12px }
+label { text-align:left; font-weight:700; color:var(--gold); font-size:clamp(12px,1.8vmin,17px); letter-spacing:.06em; text-transform:uppercase }
+input:not([type=checkbox]) {
+  display:block; width:100%; margin-top:4px; padding:clamp(8px,1.6vmin,17px) 16px; border-radius:14px; user-select:text;
+  border:1px solid rgba(245,207,133,.55); background:rgba(0,0,0,.3); color:#fff; font:500 clamp(16px,2.4vmin,22px) Montserrat,sans-serif;
+}
+input:focus { outline:2px solid var(--gold) }
+.check { display:flex; gap:12px; align-items:flex-start; text-transform:none; font-weight:500; color:var(--cream) }
+.check input { width:26px; height:26px; flex:none; accent-color:#e0a94c }
+.error { color:#ffd0c8; min-height:1.2em }
+.booth { align-items:center }
+.booth .row { width:100% }
+.viewport { position:relative; height:min(55vh,104vw); aspect-ratio:3/4; border-radius:22px; overflow:hidden; background:#000; border:3px solid var(--gold); flex:none }
+.viewport video, .viewport img { width:100%; height:100%; object-fit:cover; transform:scaleX(-1) }
+.reticle { position:absolute; left:15%; right:15%; top:10%; aspect-ratio:1; border-radius:50%; border:2px dashed rgba(245,207,133,.85); box-shadow:0 0 0 10px rgba(245,207,133,.12) }
+#count { position:absolute; inset:0; display:grid; place-items:center; font:700 22vmin Cinzel,serif; color:#fff; text-shadow:0 0 30px #000 }
+.beam { position:absolute; left:0; right:0; top:0; height:100%; background:linear-gradient(transparent 86%,rgba(255,214,130,.55) 99%,#fff); animation:beam 1.8s linear infinite; will-change:transform }
+@keyframes beam { from { transform:translateY(-100%) } to { transform:translateY(100%) } }
+.result { display:flex; gap:3vmin; align-items:center; justify-content:center; height:100%; width:100% }
+#pass { height:100%; max-width:60%; aspect-ratio:2/3; object-fit:contain; min-height:0 }
+.side { width:min(34vw,380px); align-items:stretch }
+#qr { width:min(100%,28vh); align-self:center; border-radius:14px }
+#qr:not([src]) { display:none }
+#printImage { display:none }
+
+@media (orientation:portrait) {
+  .result { flex-direction:column }
+  #pass { height:56%; max-width:94% }
+  .side { width:min(92vw,660px); flex:0 1 auto; min-height:0 }
+  #qr { width:min(40vw,15vh) }
+  .side .btn { padding-block:8px }
+}
+@media (prefers-reduced-motion:reduce) { * { animation:none!important } }
+@media print {
+  @page { size:4in 6in; margin:0 }
+  html,body { background:#fff; height:100% }
+  body > * { display:none!important }
+  body > #printImage { display:block!important; width:100%; height:100%; object-fit:contain }
+}
+
+.glass { padding-top:clamp(34px,5.5vh,60px) }
+.eyebrow { color:#ffecc5 }
+label { color:#ffecc5 }
+input:not([type=checkbox]) { background:#fffbe9; color:#562400; border:2px solid #ffecc5 }
+input:focus { outline:3px solid #044529 }
+#count { font-family:Lobster,cursive; font-weight:400 }
+.viewport { border-color:#ffecc5 }
+
+/* ---------- the painted room ---------- */
+#room { position:fixed; inset:0; overflow:hidden; background:#2a1206 }
+.stage { position:absolute; left:50%; top:50%; width:max(100vw,56.25vh); height:max(100vh,177.78vw); transform:translate(-50%,-50%); background:url(room.jpg) center / 100% 100% }
+#room::after { content:''; position:absolute; inset:0; background:linear-gradient(rgba(25,6,2,.35),transparent 22%,transparent 72%,rgba(25,6,2,.45)) }
+#room::before { content:''; position:absolute; inset:0; z-index:1; background:rgba(22,6,20,.55); opacity:0; transition:opacity .5s }
+body:not([data-screen=attract]) #room::before { opacity:1 }
+.stage i { position:absolute; width:var(--s); aspect-ratio:1; translate:-50% -50%; border-radius:50%; mix-blend-mode:screen }
+.glow { background:radial-gradient(closest-side,rgba(255,190,90,.75),rgba(255,140,30,.25) 55%,transparent); animation:breathe 3s ease-in-out infinite }
+.glow.fire { animation:flicker 1.3s steps(7) infinite alternate }
+.glow.flame { animation:flicker .9s steps(5) infinite alternate }
+.glow.star { background:radial-gradient(closest-side,rgba(255,245,180,.95),rgba(255,210,80,.3) 45%,transparent) }
+.spark { background:radial-gradient(closest-side,#fff,rgba(255,220,120,.8) 40%,transparent); animation:spark 2.4s ease-in-out infinite }
+@keyframes breathe { 0%,100% { opacity:.45; scale:.92 } 50% { opacity:.9; scale:1.08 } }
+@keyframes flicker { 0% { opacity:.5; scale:.94 } 40% { opacity:.85; scale:1.04 } 70% { opacity:.6; scale:.98 } 100% { opacity:.95; scale:1.07 } }
+@keyframes spark { 0%,100% { opacity:0; scale:.4 } 50% { opacity:1; scale:1 } }
+/* snow drifting outside the arched window */
+.window { position:absolute; left:59%; width:18.8%; top:25.4%; height:17.8%; border-radius:50% 50% 0 0 / 30% 30% 0 0; overflow:hidden }
+.window::before { content:''; position:absolute; left:0; right:0; top:-100%; height:200%; will-change:transform; animation:drift 9s linear infinite;
+  background:radial-gradient(circle,#fff 1.5px,transparent 2.5px) 0 0 / 37px 50px, radial-gradient(circle,rgba(255,255,255,.8) 1px,transparent 2px) 19px 23px / 29px 40px }
+@keyframes drift { to { transform:translateY(50%) } }
+
+/* ---------- welcome screen: title above the scene, invitation on the open floor ---------- */
+#attract { padding:3vh 4vw 5vh }
+.hero { height:100%; width:min(94vw,900px); display:flex; flex-direction:column; justify-content:space-between; align-items:center; text-align:center }
+.crest { width:100%; display:flex; flex-direction:column; align-items:center; gap:.6vh }
+.crest .logo { width:min(84vw,40vh) }
+.crest .eyebrow { padding:.7vh 2.4vw; border-radius:99px; background:rgba(60,12,0,.72); border:1px solid rgba(255,236,197,.55) }
+.invite { width:min(86vw,60vh); display:flex; flex-direction:column; gap:2vh; margin-bottom:5vh }
+.invite p { font-family:Lobster,cursive; font-size:clamp(18px,3vh,36px); line-height:1.25; text-shadow:0 2px 0 #562400, 0 0 18px rgba(0,0,0,.8) }
+.invite .btn { font-size:clamp(26px,4.4vh,52px); padding-block:3vh 2.2vh; animation:beckon 1.8s ease-in-out infinite }
+@keyframes beckon { 50% { scale:1.045; filter:brightness(1.15) } }
+
+/* ---------- no scrollbars, and nothing falling across the QR code ---------- */
+.glass { overflow-x:hidden; scrollbar-width:none }
+.viewport { height:auto; width:min(100%,43vh); max-height:none }
+.screen { padding:3vmin }
+.side { position:relative; z-index:16 }
+@media (orientation:portrait) {
+  .result { gap:2vh }
+  #pass { height:62%; max-width:94% }
+  .side { display:grid; grid-template-columns:1fr 1.15fr; align-items:center; column-gap:3vw; row-gap:1.4vh; width:min(94vw,760px) }
+  .side h2 { grid-column:1 / -1 }
+  #qr { grid-column:1; grid-row:2 / span 2; width:min(100%,19vh) }
+  #qrText { grid-column:1; grid-row:4; font-size:clamp(12px,1.5vh,18px) }
+  .side .btn { grid-column:2; padding-block:1.6vh 1vh }
+}
+@media (orientation:landscape) {
+  .hero { justify-content:center; gap:4vh }
+  .crest .logo { width:min(60vw,70vh) }
+  .invite { margin:0 }
+  .viewport { width:min(100%,40vh) }
+}

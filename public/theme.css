@@ -1,0 +1,119 @@
+/* Santa HQ design language, shared by all four apps.
+   Marshmallow #fffbe9 · Ribbon #8f0500 · Garland #044529 · Sugar Cookie #ffecc5 · Hot Cacao #562400
+   Titles and buttons: Lobster. Small text: Montserrat. */
+:root {
+  --marshmallow:#fffbe9; --ribbon:#8f0500; --garland:#044529; --cookie:#ffecc5; --cacao:#562400;
+  --title:Lobster,cursive;
+  --snow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0H300V10C292 11 290 20 282 19C274 18 276 11 264 12C250 13 254 27 243 27C233 27 238 13 222 13C208 13 210 19 196 18C182 17 184 11 170 13C158 15 164 34 151 34C139 34 146 15 128 14C114 13 114 22 102 21C92 20 94 12 80 13C66 14 70 25 59 25C49 25 54 13 38 13C26 13 28 18 17 17C8 16 8 11 0 12Z'/%3E%3C/svg%3E");
+}
+
+h1, h2 { font-family:var(--title); font-weight:400; text-transform:none; letter-spacing:.01em; color:var(--marshmallow); text-shadow:0 3px 0 var(--ribbon), 0 6px 16px rgba(0,0,0,.45) }
+
+/* panels: glassy ribbon-and-cacao card with a sugar-cookie rim and snow settled on top */
+.glass, .chip {
+  color:var(--marshmallow);
+  background:
+    var(--snow) top center / 100% clamp(16px,4vh,38px) no-repeat,
+    linear-gradient(160deg,rgba(255,251,233,.2),transparent 38%),
+    repeating-linear-gradient(45deg,rgba(255,236,197,.07) 0 2px,transparent 2px 14px),
+    repeating-linear-gradient(-45deg,rgba(255,236,197,.07) 0 2px,transparent 2px 14px),
+    linear-gradient(170deg,rgba(143,5,0,.92),rgba(86,36,0,.93));
+  border:3px solid var(--cookie); border-radius:26px;
+  box-shadow:0 0 0 5px rgba(86,36,0,.75), 0 18px 45px rgba(0,0,0,.45), inset 0 0 26px rgba(255,236,197,.2);
+}
+
+/* buttons: glossy candy stripes capped with snow */
+.btn, .go {
+  font-family:var(--title); font-weight:400; text-transform:none; letter-spacing:.03em; color:var(--marshmallow);
+  font-size:clamp(20px,3.8vh,40px); text-shadow:0 2px 0 rgba(86,36,0,.85), 0 0 8px rgba(86,36,0,.6);
+  background:
+    var(--snow) top center / 104% 46% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.08) 48%,transparent 50%,rgba(0,0,0,.2)),
+    repeating-linear-gradient(120deg,#d8231b 0 18px,var(--ribbon) 18px 36px);
+  border:2px solid var(--cookie); border-radius:18px;
+  box-shadow:0 6px 0 var(--cacao), 0 10px 22px rgba(0,0,0,.4);
+  padding-top:clamp(14px,2.6vh,28px);
+}
+.btn:active, .go:active { transform:translateY(4px); box-shadow:0 2px 0 var(--cacao) }
+.btn.ghost {
+  color:var(--marshmallow); border-color:var(--cookie); box-shadow:0 6px 0 var(--cacao), 0 10px 22px rgba(0,0,0,.4);
+  background:
+    var(--snow) top center / 104% 46% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 48%,transparent 50%,rgba(0,0,0,.2)),
+    repeating-linear-gradient(120deg,#0a6b42 0 18px,var(--garland) 18px 36px);
+}
+#loading { font-family:var(--title) }
+
+/* ---------- title artwork: drops in, floats, and catches the light ---------- */
+.logo { position:relative; width:100%; max-width:100%; flex:none; filter:drop-shadow(0 .6vh .4vh rgba(30,0,0,.7)) }
+.logo img { display:block; width:100%; height:auto }
+.logo::after { content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 160% 0 / 300% 100% no-repeat;
+  -webkit-mask:url(title.png) center / 100% 100% no-repeat; mask:url(title.png) center / 100% 100% no-repeat;
+  animation:glint 3.4s ease-in-out infinite }
+.show .logo, .active .logo { animation:logo-in .9s cubic-bezier(.2,1.6,.4,1) both, logo-float 3.6s .9s ease-in-out infinite }
+@keyframes glint { 0%,35% { background-position:160% 0 } 75%,100% { background-position:-60% 0 } }
+@keyframes logo-in { from { opacity:0; transform:scale(.3) translateY(-12vh) rotate(-8deg) } to { opacity:1; transform:none } }
+@keyframes logo-float { 50% { transform:translateY(-1vh) scale(1.025) } }
+@media print { .reward { display:none !important } }
+
+/* ---------- opening title card ---------- */
+#splash { position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3vmin; overflow:hidden; cursor:pointer;
+  background:radial-gradient(circle at 50% 48%,#b8120c,#5a0300 45%,#16010a 85%); clip-path:circle(150% at 50% 50%); transition:clip-path .7s cubic-bezier(.7,0,.3,1) }
+#splash.out { clip-path:circle(0% at 50% 50%); pointer-events:none }
+#splash .rays { position:absolute; left:50%; top:50%; width:220vmax; height:220vmax; margin:-110vmax; will-change:transform;
+  background:repeating-conic-gradient(rgba(255,214,120,.16) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(closest-side,#000 5%,transparent 70%); mask:radial-gradient(closest-side,#000 5%,transparent 70%); animation:turn 24s linear infinite }
+#splash p { position:relative; color:var(--cookie); font:700 clamp(12px,2.4vmin,24px) Montserrat,sans-serif; letter-spacing:.45em; text-transform:uppercase; animation:rise .8s .2s both }
+#splash .logo { width:min(84vw,96vh); animation:logo-in 1.1s .35s cubic-bezier(.2,1.5,.4,1) both, logo-float 3.6s 1.45s ease-in-out infinite }
+#splash .load { position:relative; width:min(46vw,38vh); height:1.1vmin; min-height:7px; border-radius:99px; overflow:hidden; background:rgba(0,0,0,.4); border:1px solid rgba(255,236,197,.5) }
+#splash .load i { display:block; height:100%; background:repeating-linear-gradient(120deg,var(--marshmallow) 0 10px,#e0332a 10px 20px); transform-origin:left; animation:fill 2.9s .2s both ease-in-out }
+#splash b { position:absolute; width:2.4vmin; height:2.4vmin; background:#fff3c4; opacity:0; animation:twinkle 1.6s ease-in-out infinite;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%) }
+body.splashing .screen .logo, body.splashing .show .logo { animation-play-state:paused }
+@keyframes turn { to { transform:rotate(360deg) } }
+@keyframes rise { from { opacity:0; transform:translateY(3vh) } }
+@keyframes fill { from { transform:scaleX(0) } }
+@keyframes twinkle { 50% { opacity:1; transform:scale(1.3) rotate(45deg) } }
+@media print { #splash { display:none !important } }
+
+/* ---------- iPad and touch ---------- */
+html, body { overscroll-behavior:none }
+body { -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation }
+input { -webkit-user-select:text }
+main { position:fixed; inset:0; height:auto }
+.screen { padding:max(3vmin,env(safe-area-inset-top)) max(3vmin,env(safe-area-inset-right)) max(3vmin,env(safe-area-inset-bottom)) max(3vmin,env(safe-area-inset-left)) }
+#attract { padding:max(3vh,env(safe-area-inset-top)) 4vw max(5vh,env(safe-area-inset-bottom)) }
+.btn { min-height:56px }
+/* keyboard open: keep the fields in the top half, and let the form scroll */
+#register:focus-within { align-items:flex-start; overflow-y:auto }
+#register:focus-within .glass { max-height:none; flex:none }
+.rear .viewport video, .rear .viewport img { transform:none }
+#flip { position:absolute; z-index:2; right:12px; bottom:12px; display:flex; align-items:center; gap:8px; min-height:52px; padding:10px 18px; cursor:pointer;
+  font:700 16px Montserrat,sans-serif; color:var(--marshmallow); background:rgba(40,8,4,.72); border:2px solid var(--cookie); border-radius:99px }
+#flip[hidden], #share[hidden] { display:none }
+#flip:disabled { opacity:.45 }
+#flip svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+
+/* tablet camera: as large as the screen allows */
+@media (orientation:portrait) and (min-width:700px) {
+  .booth { width:min(94vw,760px) }
+  .booth .viewport { width:min(100%,50vh) }
+}
+@media (orientation:landscape) and (min-height:600px) {
+  .booth { display:grid; grid-template-columns:auto minmax(240px,320px); grid-template-rows:1fr auto auto 1fr; column-gap:3vw; width:auto; max-width:96vw }
+  .booth .viewport { grid-column:1; grid-row:1 / -1; width:auto; height:min(84dvh,80vw) }
+  .booth h2 { grid-column:2; grid-row:2 }
+  .booth > p { grid-column:2; grid-row:3 }
+  .booth .row { grid-column:2; grid-row:4; align-self:start; flex-direction:column-reverse }
+  .booth .btn { flex:none }
+  .side { max-height:100%; width:min(36vw,400px); gap:1.4vh }
+  .side .btn { padding-block:12px 8px; font-size:clamp(20px,3vh,30px) }
+  #qr { width:min(100%,22vh) }
+}
+@media (orientation:portrait) { .side #share { grid-column:2 } .side #qr { grid-row:2 / span 3 } .side #qrText { grid-row:5 } }
+/* tablet landscape welcome: title up top, button on the floor, faces left clear */
+@media (orientation:landscape) and (min-height:600px) {
+  .hero { justify-content:space-between; gap:0 }
+  .crest .logo { width:min(46vw,38vh) }
+}

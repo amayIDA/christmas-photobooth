@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Santa HQ">
+<meta name="theme-color" content="#2a0709">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Santa HQ Access Scan</title>
+<link rel="stylesheet" href="/fonts/cinzel/700.css">
+<link rel="stylesheet" href="/fonts/montserrat/500.css">
+<link rel="stylesheet" href="/fonts/montserrat/700.css">
+<link rel="stylesheet" href="/fonts/lobster/400.css">
+<link rel="icon" href="title.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div id="room" aria-hidden="true">
+  <div class="stage">
+    <div class="window"></div>
+    <i class="glow fire" style="left:17%;top:49.5%;--s:46%;animation-delay:0s"></i>
+    <i class="glow lamp" style="left:51%;top:13.3%;--s:34%;animation-delay:-1s"></i>
+    <i class="glow flame" style="left:9%;top:35.4%;--s:10%;animation-delay:-0.4s"></i>
+    <i class="glow flame" style="left:27.8%;top:36%;--s:10%;animation-delay:-1.3s"></i>
+    <i class="glow flame" style="left:93%;top:49%;--s:12%;animation-delay:-0.8s"></i>
+    <i class="glow star" style="left:79.5%;top:31.8%;--s:18%;animation-delay:0s"></i>
+    <i class="glow star" style="left:57.2%;top:30.6%;--s:13%;animation-delay:-1.2s"></i>
+    <i class="spark" style="left:80%;top:38%;--s:3.4%;animation-delay:0s"></i>
+    <i class="spark" style="left:73%;top:43%;--s:3.4%;animation-delay:-0.31s"></i>
+    <i class="spark" style="left:86%;top:42.5%;--s:3.4%;animation-delay:-0.62s"></i>
+    <i class="spark" style="left:77%;top:47%;--s:3.4%;animation-delay:-0.9299999999999999s"></i>
+    <i class="spark" style="left:83.5%;top:49.5%;--s:3.4%;animation-delay:-1.24s"></i>
+    <i class="spark" style="left:71%;top:50%;--s:3.4%;animation-delay:-1.55s"></i>
+    <i class="spark" style="left:89%;top:52%;--s:3.4%;animation-delay:-1.8599999999999999s"></i>
+    <i class="spark" style="left:78%;top:54%;--s:3.4%;animation-delay:-2.17s"></i>
+  </div>
+</div>
+
+<main>
+  <section id="attract" class="screen active">
+    <div class="hero">
+      <div class="crest">
+        <p class="eyebrow">✦ North Pole Control Room ✦</p>
+        <div class="logo"><img src="title.png" alt="Santa HQ Access Scan"></div>
+      </div>
+      <div class="invite">
+        <p>Step in, get scanned and become a temporary HQ recruit</p>
+        <button class="btn" data-go="register">Start my scan</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="register" class="screen">
+    <form class="glass" id="form" autocomplete="off" novalidate>
+      <h2>Recruit Registration</h2>
+      <label>Recruit name<input name="name" maxlength="30"></label>
+      <label>Email<input name="email" type="email" maxlength="80" inputmode="email"></label>
+      <label>Mobile<input name="phone" type="tel" maxlength="20" inputmode="tel"></label>
+      <label class="check"><input name="consent" type="checkbox">
+        <span>I agree to my photo and details being saved for this event. For children, a parent or guardian agrees.</span></label>
+      <p class="error" id="formError"></p>
+      <div class="row">
+        <button type="button" class="btn ghost" data-go="attract">Back</button>
+        <button class="btn" id="continue">Continue</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="camera" class="screen">
+    <div class="glass booth">
+      <h2>Face the scanner</h2>
+      <div class="viewport">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="reticle"></div>
+        <div id="count"></div>
+        <button type="button" id="flip" aria-label="Switch to rear camera" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 12.5a3 3 0 0 1 5.5-1.2M15 13.5a3 3 0 0 1-5.5 1.2M14.8 9.4v2.1h-2.1M9.2 16.6v-2.1h2.1"/></svg>
+          <span id="flipText">Rear camera</span>
+        </button>
+      </div>
+      <p class="error" id="camError"></p>
+      <div class="row">
+        <button class="btn ghost" data-go="attract">Cancel</button>
+        <button class="btn" id="shoot">Scan me</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scanning" class="screen">
+    <div class="glass booth">
+      <h2>Scanning recruit…</h2>
+      <div class="viewport"><img id="shot" alt=""><div class="beam"></div></div>
+      <p id="scanText">Checking the Nice List</p>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="result">
+      <img id="pass" alt="Your Santa HQ Access Pass">
+      <div class="glass side">
+        <h2>Mission Ready!</h2>
+        <img id="qr" alt="QR code to save your pass">
+        <p id="qrText"></p>
+        <button class="btn" id="print">Print keepsake</button>
+        <button class="btn" id="share" hidden>Save photo</button>
+        <button class="btn ghost" id="retake">Retake</button>
+        <button class="btn ghost" id="done">Done</button>
+      </div>
+    </div>
+  </section>
+</main>
+<img id="printImage" alt="">
+<script type="module" src="app.js"></script>
+<script src="snowfall.js"></script>
+<script src="music.js"></script>
+<script src="splash.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "santa-hq-access-scan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^5.0.0",
+    "@fontsource/montserrat": "^5.0.0",
+    "express": "^4.21.0",
+    "qrcode": "^1.5.4",
+    "@fontsource/lobster": "^5.0.0"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
