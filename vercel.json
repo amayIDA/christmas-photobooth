@@ -12,6 +12,10 @@
     {
       "source": "/api/:path*",
       "destination": "/api/index"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/api/index"
     }
   ],
   "headers": [

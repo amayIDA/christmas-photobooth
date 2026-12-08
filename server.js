@@ -111,11 +111,65 @@ function lanAddress() {
   return all[0]?.address
 }
 
+/* ---------- the page a guest's phone opens from the QR code ---------- */
+// A web page cannot write to the photo library by itself. iPhone and iPad: the share sheet has
+// "Save Image" (Photos). Everything else: a normal download, which Android lists in the gallery.
+const guestPage = (src) => `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your Santa HQ Access Pass</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:20px; box-sizing:border-box; background:#0b1f17; color:#fff; font:16px system-ui,sans-serif; text-align:center }
+  img { max-width:100%; max-height:72vh; border-radius:12px }
+  button { font:700 18px system-ui,sans-serif; padding:14px 32px; border:0; border-radius:999px; background:#c8102e; color:#fff }
+  button:disabled { opacity:.5 }
+  p { margin:0; max-width:32ch }
+</style>
+<img id="photo" src="${src}" alt="Your Santa HQ Access Pass">
+<button id="save" disabled>Download photo</button>
+<p id="hint" role="status"></p>
+<script>
+  const save = document.getElementById('save'), hint = document.getElementById('hint')
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const hold = 'Press and hold the picture, then choose "Save to Photos".'
+  let file
+  // fetched before the tap: Safari only opens the share sheet straight from a touch
+  fetch(document.getElementById('photo').src)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob() })
+    .then((blob) => { file = new File([blob], 'santa-hq-pass.jpg', { type: 'image/jpeg' }); save.disabled = false })
+    .catch(() => { hint.textContent = ios ? hold : 'Press and hold the picture to save it.' })
+  save.onclick = () => {
+    if (ios) {
+      if (!navigator.canShare?.({ files: [file] })) { hint.textContent = hold; return }
+      hint.textContent = 'Choose "Save Image" to add it to Photos.'
+      navigator.share({ files: [file] }).catch((e) => { if (e.name !== 'AbortError') hint.textContent = hold })
+      return
+    }
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(file)
+    a.download = file.name
+    document.body.append(a)
+    a.click()
+    a.remove()
+    hint.textContent = 'Saved. Look in your Gallery or Downloads.'
+  }
+</script>
+</html>`
+
 /* ---------- HTTP ---------- */
 const app = express()
 app.disable('x-powered-by')
 
-// the only thing other devices on the network may open: one photo, by its unguessable id
+// the only things other devices on the network may open: one photo and its page, by its unguessable id
+app.get('/s/:id', (req, res) => {
+  const { id } = req.params
+  if (!/^[0-9a-f-]{36}$/.test(id) || (HOSTED && !hasSupabase)) return res.sendStatus(404)
+  res.send(guestPage(HOSTED ? `${SB_URL}/storage/v1/object/public/${SB_BUCKET}/${id}.jpg` : `/p/${id}.jpg`))
+})
+
 app.get('/p/:file', (req, res) => {
   if (!/^[0-9a-f-]{36}\.jpg$/.test(req.params.file)) return res.sendStatus(404)
   res.sendFile(path.join(photoDir, req.params.file), (e) => e && !res.headersSent && res.sendStatus(404))
@@ -210,9 +264,12 @@ app.post('/api/save', async (req, res) => {
   }
   const ip = !HOSTED && lanAddress()
   if (!url && ip) {
-    url = `http://${ip}:${PORT}/p/${file}`
+    url = `http://${ip}:${PORT}/s/${guest.id}`
     where = 'wifi'
   }
+  // hosted: the QR opens the download page. A local booth with cloud storage has no public
+  // address for that page, so its QR keeps pointing straight at the photo.
+  if (HOSTED && where === 'cloud') url = `https://${req.get('host')}/s/${guest.id}`
   const qr = url ? await QRCode.toDataURL(url, { margin: 1, width: 480 }) : null
   res.json({ url, qr, where })
 })
