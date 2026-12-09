@@ -1,10 +1,16 @@
 import { drawPass } from './pass.js'
 import { reward, cancelReward } from './reward.js'
+import { isolateMainPerson } from './person.js'
 
 const $ = (s) => document.querySelector(s)
 const video = $('#video'), form = $('#form')
 let guest = null, stream = null, session = 0, idle
 let facing = 'user', cameraRequest = 0, passFile = null
+const HINT = 'Stand in the circle. If friends join in, only the person in the middle is kept.'
+function camNote(text, bad = false) {
+  $('#camError').textContent = text
+  $('#camError').classList.toggle('note', !bad)
+}
 
 // a hosted booth with BOOTH_KEY set is opened once as /?key=..., then remembered on this device
 const keyInLink = new URLSearchParams(location.search).get('key')
@@ -53,7 +59,7 @@ async function startCamera() {
   show('camera')
   const mine = session, request = ++cameraRequest
   const stale = () => mine !== session || request !== cameraRequest || !$('#camera').classList.contains('active')
-  $('#camError').textContent = ''; $('#count').textContent = ''; $('#shoot').disabled = true; $('#flip').disabled = true
+  camNote(HINT); $('#count').textContent = ''; $('#shoot').disabled = true; $('#flip').disabled = true
   stopCamera() // iPad allows one live camera at a time, so release it before asking for the other
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: { ideal: facing } }, audio: false })
@@ -72,7 +78,7 @@ async function startCamera() {
   } catch {
     if (stale()) return
     $('#flip').disabled = false
-    $('#camError').textContent = 'Camera not available. Allow camera access for this site, then press Cancel and try again.'
+    camNote('Camera not available. Allow camera access for this site, then press Cancel and try again.', true)
   }
 }
 
@@ -89,16 +95,24 @@ function grabFrame() {
   return c.toDataURL('image/jpeg', 0.9)
 }
 
+function flash() {
+  const f = $('#flash')
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go')
+}
+
 async function scan() {
   const mine = session
   const request = cameraRequest
   $('#shoot').disabled = true; $('#flip').disabled = true
   for (const n of [3, 2, 1]) {
-    $('#count').textContent = n
+    const count = $('#count')
+    count.textContent = n
+    count.classList.remove('tick'); void count.offsetWidth; count.classList.add('tick') // pop on every number
     await new Promise((ok) => setTimeout(ok, 900))
     if (mine !== session || request !== cameraRequest) return
   }
   $('#count').textContent = ''
+  flash()
   const shot = grabFrame()
   $('#shot').src = shot
   show('scanning')
@@ -112,7 +126,8 @@ async function scan() {
       new Promise((ok) => setTimeout(ok, 2500)),
     ])
     const photo = await loadImage(shot)
-    const cutout = cut.image ? await loadImage(cut.image).catch(() => null) : null
+    let cutout = cut.image ? await loadImage(cut.image).catch(() => null) : null
+    if (cutout) try { cutout = isolateMainPerson(cutout) } catch (e) { console.warn(e) } // one person only
     if (mine !== session) return
     const statuses = ['NICE', 'VERY NICE', 'SUPER NICE']
     const pass = await drawPass({ photo, cutout, name: guest.name, recruitId: guest.recruitId, status: statuses[Math.floor(Math.random() * statuses.length)] })
@@ -135,7 +150,7 @@ async function scan() {
         : 'QR code unavailable. Please save or print your pass.'
   } catch (e) {
     console.error(e)
-    if (mine === session) startCamera().then(() => ($('#camError').textContent = 'Scan failed. Please try again.'))
+    if (mine === session) startCamera().then(() => camNote('Scan failed. Please try again.', true))
   } finally {
     clearInterval(ticker)
   }
@@ -147,6 +162,7 @@ document.addEventListener('click', (e) => {
   else if (to) show(to)
 })
 
+form.addEventListener('input', (e) => e.target.setAttribute('aria-invalid', 'false'))
 form.addEventListener('submit', async (e) => {
   e.preventDefault()
   const f = new FormData(form)
@@ -156,7 +172,9 @@ form.addEventListener('submit', async (e) => {
       : body.email && !form.elements.email.validity.valid ? 'That email does not look right.'
         : !body.consent ? 'Please tick the consent box.' : ''
   $('#formError').textContent = problem
-  if (problem) return
+  const bad = !body.name ? 'name' : (!body.email && !body.phone) ? 'email' : (body.email && !form.elements.email.validity.valid) ? 'email' : ''
+  for (const el of form.elements) el.setAttribute('aria-invalid', el.name === bad)
+  if (problem) return bad ? form.elements[bad].focus() : undefined
   $('#continue').disabled = true
   const mine = session
   try {
@@ -178,6 +196,9 @@ $('#flip').addEventListener('click', () => {
   startCamera()
 })
 $('#share').addEventListener('click', () => passFile && navigator.share({ files: [passFile] }).catch(() => {}))
+
+// a tap anywhere skips the celebration; the pass is already on screen underneath
+addEventListener('pointerdown', () => $('#result').classList.contains('active') && cancelReward())
 
 // iPadOS freezes the camera when the booth is backgrounded or the screen sleeps
 document.addEventListener('visibilitychange', () => {

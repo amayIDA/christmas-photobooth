@@ -129,3 +129,23 @@ body:not([data-screen=attract]) #room::before { opacity:1 }
   .invite { margin:0 }
   .viewport { width:min(100%,40vh) }
 }
+
+/* ---------- polish ---------- */
+.helper { font-size:clamp(12px,1.7vmin,16px); color:#ffecc5; opacity:.85; text-align:left; margin-top:-.6vmin }
+input[aria-invalid=true] { border-color:#ff7a66!important; outline:3px solid #ff7a66 }
+.error.note { color:#ffecc5; opacity:.9; font-size:clamp(12px,1.8vmin,17px) }
+.btn:focus-visible, #flip:focus-visible { outline:4px solid #fff; outline-offset:3px }
+#count.tick { animation:tick .9s ease-out }
+@keyframes tick { from { opacity:0; scale:1.7 } 30% { opacity:1; scale:1 } to { opacity:.9; scale:.92 } }
+#flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none }
+#flash.go { animation:shutter .5s ease-out }
+@keyframes shutter { from { opacity:.95 } to { opacity:0 } }
+/* the QR keeps its place while it loads, so nothing jumps when it appears */
+#qr { aspect-ratio:1; background:#fff; padding:6px; object-fit:contain }
+#qr:not([src]) { display:block; color:transparent; font-size:0; background:linear-gradient(100deg,rgba(255,255,255,.12) 30%,rgba(255,255,255,.3) 50%,rgba(255,255,255,.12) 70%) 0 0 / 250% 100%; animation:shimmer 1.4s linear infinite }
+@keyframes shimmer { to { background-position:-150% 0 } }
+.glass { position:relative; z-index:16 } /* snow falls behind panels, not across the fields */
+main { z-index:16 }
+body[data-screen=attract] .snowfall { z-index:20 !important }
+#qr { justify-self:center }
+#qr:not([src]) { content:url("data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==") }

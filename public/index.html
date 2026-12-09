@@ -55,12 +55,13 @@
   <section id="register" class="screen">
     <form class="glass" id="form" autocomplete="off" novalidate>
       <h2>Recruit Registration</h2>
-      <label>Recruit name<input name="name" maxlength="30"></label>
-      <label>Email<input name="email" type="email" maxlength="80" inputmode="email"></label>
-      <label>Mobile<input name="phone" type="tel" maxlength="20" inputmode="tel"></label>
+      <label>Recruit name<input name="name" maxlength="30" autocapitalize="words" enterkeyhint="next"></label>
+      <label>Email<input name="email" type="email" maxlength="80" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+      <label>Mobile<input name="phone" type="tel" maxlength="20" inputmode="tel" enterkeyhint="done"></label>
+      <p class="helper">Email or mobile, one is enough.</p>
       <label class="check"><input name="consent" type="checkbox">
         <span>I agree to my photo and details being saved for this event. For children, a parent or guardian agrees.</span></label>
-      <p class="error" id="formError"></p>
+      <p class="error" id="formError" role="alert"></p>
       <div class="row">
         <button type="button" class="btn ghost" data-go="attract">Back</button>
         <button class="btn" id="continue">Continue</button>
@@ -74,13 +75,14 @@
       <div class="viewport">
         <video id="video" autoplay playsinline muted></video>
         <div class="reticle"></div>
-        <div id="count"></div>
+        <div id="count" aria-live="assertive"></div>
+        <div id="flash"></div>
         <button type="button" id="flip" aria-label="Switch to rear camera" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 12.5a3 3 0 0 1 5.5-1.2M15 13.5a3 3 0 0 1-5.5 1.2M14.8 9.4v2.1h-2.1M9.2 16.6v-2.1h2.1"/></svg>
           <span id="flipText">Rear camera</span>
         </button>
       </div>
-      <p class="error" id="camError"></p>
+      <p class="error" id="camError" role="status"></p>
       <div class="row">
         <button class="btn ghost" data-go="attract">Cancel</button>
         <button class="btn" id="shoot">Scan me</button>
@@ -92,7 +94,7 @@
     <div class="glass booth">
       <h2>Scanning recruit…</h2>
       <div class="viewport"><img id="shot" alt=""><div class="beam"></div></div>
-      <p id="scanText">Checking the Nice List</p>
+      <p id="scanText" aria-live="polite">Checking the Nice List</p>
     </div>
   </section>
 
