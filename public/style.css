@@ -52,7 +52,6 @@ input:focus { outline:2px solid var(--gold) }
 .side { width:min(34vw,380px); align-items:stretch }
 #qr { width:min(100%,28vh); align-self:center; border-radius:14px }
 #qr:not([src]) { display:none }
-#printImage { display:none }
 
 @media (orientation:portrait) {
   .result { flex-direction:column }
@@ -62,12 +61,6 @@ input:focus { outline:2px solid var(--gold) }
   .side .btn { padding-block:8px }
 }
 @media (prefers-reduced-motion:reduce) { * { animation:none!important } }
-@media print {
-  @page { size:4in 6in; margin:0 }
-  html,body { background:#fff; height:100% }
-  body > * { display:none!important }
-  body > #printImage { display:block!important; width:100%; height:100%; object-fit:contain }
-}
 
 .glass { padding-top:clamp(34px,5.5vh,60px) }
 .eyebrow { color:#ffecc5 }
@@ -121,7 +114,7 @@ body:not([data-screen=attract]) #room::before { opacity:1 }
   .side h2 { grid-column:1 / -1 }
   #qr { grid-column:1; grid-row:2 / span 2; width:min(100%,19vh) }
   #qrText { grid-column:1; grid-row:4; font-size:clamp(12px,1.5vh,18px) }
-  .side .btn { grid-column:2; padding-block:1.6vh 1vh }
+  .side .btn { grid-column:2; grid-row:2 / span 3; padding-block:1.6vh 1vh }
 }
 @media (orientation:landscape) {
   .hero { justify-content:center; gap:4vh }

@@ -58,8 +58,8 @@ function routeMap(g, x, y, w, h) {
   g.restore()
 }
 
-// bounding box of the person in a cut-out, so they are framed the same wherever they stood
-function subjectBounds(img) {
+// head-and-shoulders box of the person in a cut-out, framed like a passport photo wherever they stood
+function portraitCrop(img) {
   const w = 150, h = Math.round((150 * img.height) / img.width)
   const c = canvas(w, h), g = c.getContext('2d', { willReadFrequently: true })
   g.drawImage(img, 0, 0, w, h)
@@ -69,8 +69,22 @@ function subjectBounds(img) {
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
   }
   if (x1 <= x0 || y1 <= y0) return null
+  // walk down from the top of the head until the outline widens into shoulders. Only the widest
+  // unbroken run in each row counts, so a raised hand beside the head is ignored.
+  let head = 0, centre = (x0 + x1) / 2, shoulders = 0
+  for (let y = y0; y <= y1 && !shoulders; y++) {
+    let run = 0, best = 0, end = 0
+    for (let x = x0; x <= x1; x++) {
+      run = d[(y * w + x) * 4 + 3] > 60 ? run + 1 : 0
+      if (run > best) { best = run; end = x }
+    }
+    if (y - y0 > Math.max(6, head * 0.8) && best > head * 1.5) shoulders = y - y0
+    else if (best > head) { head = best; centre = end - (best - 1) / 2 }
+  }
+  // no clear shoulder line (long hair, a big hood): go by the width of the outline instead
+  const tall = Math.min(y1 - y0 + 1, shoulders ? shoulders * 1.65 : head * 1.6)
   const k = img.width / w
-  return { x: x0 * k, y: y0 * k, w: (x1 - x0 + 1) * k, h: (y1 - y0 + 1) * k }
+  return { x: x0 * k, y: y0 * k, w: (x1 - x0 + 1) * k, h: tall * k, centre: centre * k }
 }
 
 function portrait(g, photo, cutout, x, y, w, h) {
@@ -87,13 +101,13 @@ function portrait(g, photo, cutout, x, y, w, h) {
     g.setLineDash([]); g.globalAlpha = 1
     for (const a of [0.5, 2.2, 3.9, 5.6]) star(g, cx + Math.cos(a) * 410, cy + Math.sin(a) * 410, 18, '#fff2cc', 4, 0.25)
   }
-  const bounds = cutout && subjectBounds(cutout)
-  if (bounds) {
+  const crop = cutout && portraitCrop(cutout)
+  if (crop) {
     rings()
-    // fill the frame by height, allow a little side crop, keep the waist on the bottom edge
-    const k = Math.min((h * 0.9) / bounds.h, (w * 1.15) / bounds.w)
+    // head near the top, chest on the bottom edge; whatever is below or too far to the side is cut off
+    const k = (h * 0.9) / crop.h
     g.shadowColor = 'rgba(255,200,110,.75)'; g.shadowBlur = 30
-    g.drawImage(cutout, bounds.x, bounds.y, bounds.w, bounds.h, cx - (bounds.w * k) / 2, y + h - bounds.h * k, bounds.w * k, bounds.h * k)
+    g.drawImage(cutout, crop.x, crop.y, crop.w, crop.h, cx - (crop.centre - crop.x) * k, y + h - crop.h * k, crop.w * k, crop.h * k)
     g.shadowBlur = 0
   } else {
     const k = Math.max(w / photo.width, h / photo.height)

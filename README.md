@@ -1,6 +1,6 @@
 # Santa HQ Access Scan
 
-Photo booth: register, scan, get a Santa HQ Access Pass to print or save by QR.
+Photo booth: register, scan, get a Santa HQ Access Pass to save by QR.
 
 ## Run
 Double-click `start.bat`. The first run needs internet: it installs Node.js and the
@@ -14,10 +14,6 @@ packages if they are missing, then opens the booth fullscreen. Close with **Alt+
 Without keys the booth still works: the photo keeps its real background, and the QR code
 only opens for phones on the same Wi-Fi as the booth PC (allow Node.js through Windows
 Firewall when asked).
-
-## Printing
-Set your photo printer as the Windows **default printer**, paper 4x6 in, borderless.
-The Print button then prints straight away with no dialog.
 
 ## Where data goes
 Every registration is also appended to `data/registrations.jsonl` and every pass is kept
@@ -34,4 +30,4 @@ Without Supabase variables a hosted booth keeps **no registrations and no photos
 Without `BOOTH_KEY` anyone with the link can use the booth and your Replicate credits.
 
 For a kiosk feel: Share > Add to Home Screen, open it from there, then turn on Guided Access
-(Settings > Accessibility). Add it from the link that still has `?key=` in it. Print uses AirPrint; **Save photo** opens the share sheet.
+(Settings > Accessibility). Add it from the link that still has `?key=` in it.

@@ -5,7 +5,7 @@ import { isolateMainPerson } from './person.js'
 const $ = (s) => document.querySelector(s)
 const video = $('#video'), form = $('#form')
 let guest = null, stream = null, session = 0, idle
-let facing = 'user', cameraRequest = 0, passFile = null
+let facing = 'user', cameraRequest = 0
 const HINT = 'Stand in the circle. If friends join in, only the person in the middle is kept.'
 function camNote(text, bad = false) {
   $('#camError').textContent = text
@@ -28,8 +28,8 @@ function show(id) {
 
 function reset() {
   session++ // abandons any countdown or scan still running
-  guest = null; facing = 'user'; passFile = null; form.reset(); $('#formError').textContent = ''; $('#count').textContent = ''
-  $('#pass').removeAttribute('src'); $('#printImage').removeAttribute('src'); $('#shot').removeAttribute('src')
+  guest = null; facing = 'user'; form.reset(); $('#formError').textContent = ''; $('#count').textContent = ''
+  $('#pass').removeAttribute('src'); $('#shot').removeAttribute('src')
   show('attract')
 }
 
@@ -37,7 +37,8 @@ function reset() {
 function armIdle() {
   clearTimeout(idle)
   if ($('#attract').classList.contains('active') || $('#scanning').classList.contains('active')) return
-  idle = setTimeout(reset, 90000)
+  // the finished pass goes back to the start screen much sooner than a half-filled form
+  idle = setTimeout(reset, $('#result').classList.contains('active') ? 20000 : 90000)
 }
 addEventListener('pointerdown', armIdle)
 addEventListener('keydown', armIdle)
@@ -133,12 +134,7 @@ async function scan() {
     const pass = await drawPass({ photo, cutout, name: guest.name, recruitId: guest.recruitId, status: statuses[Math.floor(Math.random() * statuses.length)] })
     if (mine !== session) return
     const jpg = pass.toDataURL('image/jpeg', 0.92)
-    $('#pass').src = jpg; $('#printImage').src = jpg
-    // built ahead of the tap: Safari only opens the share sheet straight from a touch
-    const blob = await new Promise((ok) => pass.toBlob(ok, 'image/jpeg', 0.92))
-    if (mine !== session) return
-    passFile = new File([blob], 'santa-hq-pass.jpg', { type: 'image/jpeg' })
-    $('#share').hidden = !navigator.canShare?.({ files: [passFile] })
+    $('#pass').src = jpg
     $('#qr').removeAttribute('src'); $('#qrText').textContent = 'Preparing your QR code…'
     show('result')
     reward({ title: 'Access Granted!', sub: `Welcome to Santa HQ, ${guest.name}`, icon: Object.assign(new Image(), { src: 'bell.png' }) })
@@ -147,7 +143,7 @@ async function scan() {
     if (saved.qr) $('#qr').src = saved.qr
     $('#qrText').textContent = saved.where === 'cloud' ? 'Scan to save your pass to your phone'
       : saved.where === 'wifi' ? 'Join the booth Wi-Fi, then scan to save your pass'
-        : 'QR code unavailable. Please save or print your pass.'
+        : 'QR code unavailable. Please ask the booth team for your pass.'
   } catch (e) {
     console.error(e)
     if (mine === session) startCamera().then(() => camNote('Scan failed. Please try again.', true))
@@ -195,7 +191,6 @@ $('#flip').addEventListener('click', () => {
   facing = document.body.classList.contains('rear') ? 'user' : 'environment'
   startCamera()
 })
-$('#share').addEventListener('click', () => passFile && navigator.share({ files: [passFile] }).catch(() => {}))
 
 // a tap anywhere skips the celebration; the pass is already on screen underneath
 addEventListener('pointerdown', () => $('#result').classList.contains('active') && cancelReward())
@@ -207,6 +202,5 @@ document.addEventListener('visibilitychange', () => {
 })
 // put the page back after the on-screen keyboard has pushed it up
 form.addEventListener('focusout', () => setTimeout(() => form.contains(document.activeElement) || scrollTo(0, 0), 100))
-$('#retake').addEventListener('click', startCamera)
 $('#done').addEventListener('click', reset)
-$('#print').addEventListener('click', () => print())
+
